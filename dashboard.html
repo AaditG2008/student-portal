@@ -33,15 +33,6 @@
       </a>
 
       <nav class="navbar-actions" aria-label="Account actions">
-        <div class="navbar-actions-desktop">
-          <button id="open-change-password-btn" type="button" class="btn btn--secondary btn--sm">
-            Change Password
-          </button>
-          <button id="logout-btn" type="button" class="btn btn--secondary btn--sm">
-            Logout
-          </button>
-        </div>
-
         <div class="mobile-account-menu">
           <button
             id="mobile-menu-btn"
@@ -372,9 +363,7 @@
       var retryRecordingsBtn = document.getElementById('retry-recordings-btn');
       var recordingsList = document.getElementById('recordings-list');
 
-      var openCpBtn = document.getElementById('open-change-password-btn');
       var bannerCpBtn = document.getElementById('banner-change-password-btn');
-      var logoutBtn = document.getElementById('logout-btn');
       var mobileMenuWrap = document.querySelector('.mobile-account-menu');
       var mobileMenuBtn = document.getElementById('mobile-menu-btn');
       var mobileDropdown = document.getElementById('mobile-account-dropdown');
@@ -814,8 +803,7 @@
         window.location.replace('index.html');
       }
 
-      // Bind modal, mobile menu, search & navigation events
-      openCpBtn.addEventListener('click', openChangePasswordModal);
+      // Bind modal, account menu, search & navigation events
       bannerCpBtn.addEventListener('click', openChangePasswordModal);
       closeDialogBtn.addEventListener('click', handleCloseModal);
       cancelDialogBtn.addEventListener('click', handleCloseModal);
@@ -851,18 +839,6 @@
             mobileMenuBtn.focus();
           }
         });
-
-        if (typeof window.matchMedia === 'function') {
-          var desktopQuery = window.matchMedia('(min-width: 641px)');
-          var closeOnDesktop = function (e) {
-            if (e.matches) setMobileMenuOpen(false);
-          };
-          if (typeof desktopQuery.addEventListener === 'function') {
-            desktopQuery.addEventListener('change', closeOnDesktop);
-          } else if (typeof desktopQuery.addListener === 'function') {
-            desktopQuery.addListener(closeOnDesktop);
-          }
-        }
       }
 
       retryRecordingsBtn.addEventListener('click', function () {
@@ -904,8 +880,6 @@
       dialog.addEventListener('close', function () {
         U.resetPasswordToggles(cpForm);
       });
-
-      logoutBtn.addEventListener('click', handleLogout);
 
       U.bindAutoClearFieldErrors(cpForm);
 

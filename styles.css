@@ -202,10 +202,20 @@ input {
   margin-inline: auto;
   padding: 0.875rem clamp(1rem, 4vw, 1.5rem);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
+}
+
+.app-navbar-inner .brand-slot {
+  min-width: 0;
+}
+
+.app-navbar-inner .brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .navbar-actions {
@@ -215,15 +225,8 @@ input {
   flex-shrink: 0;
 }
 
-.navbar-actions-desktop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .mobile-account-menu {
-  display: none;
+  display: block;
   position: relative;
 }
 
@@ -1428,30 +1431,6 @@ dialog.portal-dialog--video .dialog-body {
    ========================================================================== */
 
 @media (max-width: 640px) {
-  .app-navbar-inner {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .app-navbar-inner .brand-slot {
-    min-width: 0;
-  }
-
-  .app-navbar-inner .brand-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .navbar-actions-desktop {
-    display: none;
-  }
-
-  .mobile-account-menu {
-    display: block;
-  }
-
   dialog.portal-dialog.portal-dialog--video {
     width: 100vw;
     max-width: 100vw;
