@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password — Client B Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-card stagger-group" aria-labelledby="forgot-heading">
+      <header class="auth-header stagger-item">
+        <div class="brand-slot">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+              <path d="M13 17h8M17 13v8"></path>
+            </svg>
+          </div>
+          <span class="brand-name">Client B Student Portal</span>
+        </div>
+        <h1 id="forgot-heading" class="auth-title">Reset your password</h1>
+        <p class="auth-subtitle">Enter your registered email or phone to receive a 6-digit verification code.</p>
+      </header>
+
+      <div id="forgot-alert" class="alert stagger-item" role="alert" aria-live="polite" hidden>
+        <div class="alert-content">
+          <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="alert-text" data-alert-text></span>
+        </div>
+      </div>
+
+      <form id="forgot-form" class="portal-form stagger-item" method="POST" novalidate>
+        <div class="floating-field">
+          <div class="floating-input-wrap">
+            <input
+              class="floating-input"
+              type="text"
+              id="identifier"
+              name="identifier"
+              placeholder=" "
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="done"
+              data-error="identifier-error"
+              required
+            >
+            <label class="floating-label" for="identifier">Registered Email or Phone</label>
+          </div>
+          <div id="identifier-error" class="field-error" hidden>
+            <span data-error-text></span>
+          </div>
+        </div>
+
+        <button id="forgot-submit" type="submit" class="btn btn--primary btn--full">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span data-btn-label>Send Verification Code</span>
+        </button>
+
+        <div id="forgot-continue-wrap" hidden>
+          <a href="reset.html" class="btn btn--secondary btn--full">Continue to Reset Password</a>
+        </div>
+
+        <div class="form-row-between">
+          <a href="index.html" class="text-link">&larr; Back to Sign In</a>
+          <a href="reset.html" class="text-link">Already have a code?</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="portal-footer-inner">
+      <div class="footer-support">
+        Need help? <a data-support-email href="mailto:support@clientb.com">support@clientb.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var U = window.PortalUtils;
+      var form = document.getElementById('forgot-form');
+      var identifierInput = document.getElementById('identifier');
+      var alertEl = document.getElementById('forgot-alert');
+      var submitBtn = document.getElementById('forgot-submit');
+      var continueWrap = document.getElementById('forgot-continue-wrap');
+      var isSubmitting = false;
+
+      U.bindAutoClearFieldErrors(form);
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        U.hideAlert(alertEl);
+        U.clearFormErrors(form);
+
+        var identifier = identifierInput.value.trim();
+        if (!identifier) {
+          U.setFieldError(identifierInput, 'Please enter your registered email or phone number.');
+          identifierInput.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        U.setButtonLoading(submitBtn, true, 'Sending code...');
+
+        try {
+          await U.apiFetch(window.CONFIG.FORGOT_PASSWORD_URL, {
+            method: 'POST',
+            body: {
+              identifier: identifier
+            }
+          });
+
+          try {
+            sessionStorage.setItem(window.CONFIG.STORAGE_KEYS.RESET_IDENTIFIER, identifier);
+          } catch (_err) {
+            // Ignore sessionStorage errors
+          }
+
+          U.showAlert(alertEl, 'OTP sent to your registered email. Redirecting to password reset...', 'success');
+          continueWrap.hidden = false;
+          U.setButtonLoading(submitBtn, false);
+
+          setTimeout(function () {
+            window.location.assign('reset.html');
+          }, 1500);
+        } catch (err) {
+          U.showAlert(
+            alertEl,
+            (err && err.message) || 'Unable to send OTP. Please check your details and try again.',
+            'error'
+          );
+          isSubmitting = false;
+          U.setButtonLoading(submitBtn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

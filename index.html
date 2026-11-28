@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Client B Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('session') !== 'expired' && window.PortalUtils && window.PortalUtils.getAuthToken()) {
+        window.location.replace('dashboard.html');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-card stagger-group" aria-labelledby="login-heading">
+      <header class="auth-header stagger-item">
+        <div class="brand-slot">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+              <path d="M13 17h8M17 13v8"></path>
+            </svg>
+          </div>
+          <span class="brand-name">Client B Student Portal</span>
+        </div>
+        <h1 id="login-heading" class="auth-title">Sign in to your account</h1>
+        <p class="auth-subtitle">Access your assigned Marketing and IB sheets.</p>
+      </header>
+
+      <div id="login-alert" class="alert stagger-item" role="alert" aria-live="polite" hidden>
+        <div class="alert-content">
+          <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="alert-text" data-alert-text></span>
+        </div>
+      </div>
+
+      <form id="login-form" class="portal-form stagger-item" method="POST" novalidate>
+        <div class="floating-field">
+          <div class="floating-input-wrap">
+            <input
+              class="floating-input"
+              type="text"
+              id="identifier"
+              name="identifier"
+              placeholder=" "
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              data-error="identifier-error"
+              required
+            >
+            <label class="floating-label" for="identifier">Email or Phone</label>
+          </div>
+          <div id="identifier-error" class="field-error" hidden>
+            <span data-error-text></span>
+          </div>
+        </div>
+
+        <div class="floating-field">
+          <div class="floating-input-wrap">
+            <input
+              class="floating-input floating-input--with-toggle"
+              type="password"
+              id="password"
+              name="password"
+              placeholder=" "
+              autocomplete="current-password"
+              enterkeyhint="done"
+              data-error="password-error"
+              required
+            >
+            <label class="floating-label" for="password">Password</label>
+            <button
+              type="button"
+              class="password-toggle"
+              data-password-toggle="password"
+              aria-pressed="false"
+              aria-label="Show password"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+                <line x1="3" y1="3" x2="21" y2="21" class="eye-slash-knockout"></line>
+                <line x1="3" y1="3" x2="21" y2="21" class="eye-slash"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="password-error" class="field-error" hidden>
+            <span data-error-text></span>
+          </div>
+        </div>
+
+        <div class="form-row-between">
+          <span></span>
+          <a href="forgot.html" class="text-link">Forgot password?</a>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn--primary btn--full">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span data-btn-label>Sign In</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="portal-footer-inner">
+      <div class="footer-support">
+        Need help? <a data-support-email href="mailto:support@clientb.com">support@clientb.com</a>
+      </div>
+      <a class="footer-admin-link" data-admin-portal href="https://uncounted-agonize-paternal.ngrok-free.dev/form/admin-student" target="_blank" rel="noopener noreferrer">Admin Portal</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var U = window.PortalUtils;
+      var form = document.getElementById('login-form');
+      var identifierInput = document.getElementById('identifier');
+      var passwordInput = document.getElementById('password');
+      var alertEl = document.getElementById('login-alert');
+      var submitBtn = document.getElementById('login-submit');
+      var isSubmitting = false;
+
+      // Show session expired warning banner if redirected on 401
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('session') === 'expired') {
+        U.showAlert(alertEl, 'Your session has expired. Please log in again.', 'warning');
+      }
+
+      U.bindAutoClearFieldErrors(form);
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        U.hideAlert(alertEl);
+        U.clearFormErrors(form);
+
+        var identifier = identifierInput.value.trim();
+        var password = passwordInput.value;
+        var firstInvalid = null;
+
+        if (!identifier) {
+          U.setFieldError(identifierInput, 'Please enter your registered email or phone number.');
+          firstInvalid = firstInvalid || identifierInput;
+        }
+        if (!password) {
+          U.setFieldError(passwordInput, 'Please enter your password.');
+          firstInvalid = firstInvalid || passwordInput;
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        U.setButtonLoading(submitBtn, true, 'Signing in...');
+
+        try {
+          var data = await U.apiFetch(window.CONFIG.LOGIN_URL, {
+            method: 'POST',
+            body: {
+              identifier: identifier,
+              password: password
+            }
+          });
+
+          if (!data || !data.token) {
+            throw new Error('Login succeeded but no session token was returned.');
+          }
+
+          localStorage.setItem(window.CONFIG.STORAGE_KEYS.TOKEN, data.token);
+
+          var userPayload = data.user && typeof data.user === 'object' ? data.user : data;
+          U.setStoredUser({
+            name: userPayload.name || userPayload.student_name || data.name || '',
+            student_id: userPayload.student_id || data.student_id || '',
+            email: userPayload.email || data.email || ''
+          });
+
+          var mustChange = U.isTruthyFlag(
+            data.must_change_password !== undefined
+              ? data.must_change_password
+              : userPayload.must_change_password
+          );
+          localStorage.setItem(
+            window.CONFIG.STORAGE_KEYS.MUST_CHANGE_PASSWORD,
+            mustChange ? 'true' : 'false'
+          );
+
+          window.location.assign('dashboard.html');
+        } catch (err) {
+          U.showAlert(
+            alertEl,
+            (err && err.message) || 'Unable to sign in. Please verify your credentials.',
+            'error'
+          );
+          isSubmitting = false;
+          U.setButtonLoading(submitBtn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
